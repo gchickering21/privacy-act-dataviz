@@ -48,6 +48,9 @@ div.main-container { max-width: 2000px; }
 .main-container p, .main-container ul, .main-container ol, .main-container table { max-width: 900px; }
 /* A paragraph that holds a figure is not held to the text's line length. */
 .main-container p:has(> img) { max-width: none; }
+/* A figure is wider than the text but does not run the whole width of the page. */
+.main-container p > img { max-width: 1250px; }
+@media (min-width: 1700px) { .main-container p > img { max-width: 1540px; } }
 
 /* Click a figure to open it across the whole window; click again or press Esc to close. */
 .main-container p > img { cursor: zoom-in; }

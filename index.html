@@ -1508,6 +1508,9 @@ div#TOC, div.tocify { position: relative; width: 100%; max-width: 900px; max-hei
 
 .main-container p:has(> img) { max-width: none; }
 
+.main-container p > img { max-width: 1250px; }
+@media (min-width: 1700px) { .main-container p > img { max-width: 1540px; } }
+
 .main-container p > img { cursor: zoom-in; }
 #figure-zoom {
 display: none; position: fixed; inset: 0; z-index: 2000; overflow: auto;

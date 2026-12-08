@@ -1,0 +1,434 @@
+/* Page styling for the app.
+
+   COLORS are named by their role in the design brief (var(--ink), var(--blue)...).
+   Their values are set from theme_project.R in ui_scripts/ui.R, so no color is
+   written here by hand.
+
+   TYPE follows the brief's hierarchy, set once below: Public Sans with its
+   fallbacks, title 16 pt bold, subtitle 12 pt, labels 9-10 pt, captions 8-9 pt
+   in muted gray. Every rule further down uses these names. */
+
+/* Public Sans is read from www/fonts, the same files the charts are drawn with
+   (global.R), so the page and the charts match and nothing is fetched from the web. */
+@font-face {
+  font-family: 'Public Sans';
+  font-weight: 400;
+  src: url('fonts/PublicSans-Regular.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Public Sans';
+  font-weight: 600;
+  src: url('fonts/PublicSans-SemiBold.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Public Sans';
+  font-weight: 700;
+  src: url('fonts/PublicSans-Bold.ttf') format('truetype');
+}
+
+:root {
+  --font: 'Public Sans', Helvetica, Arial, sans-serif;
+  --size-title: 16pt;
+  --size-subtitle: 12pt;
+  --size-label: 10pt;
+  --size-caption: 9pt;
+}
+
+body {
+  background: var(--background);
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+.wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+/* ---- Type ---- */
+
+/* The page headline, a department's heading, and a record's name */
+h1 {
+  font-size: var(--size-title);
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0 0 6px;
+}
+h2,
+.record h3 {
+  font-size: var(--size-subtitle);
+  font-weight: 700;
+  margin: 8px 0 2px;
+}
+.sub {
+  font-size: var(--size-subtitle);
+  margin-bottom: 6px;
+}
+
+/* Captions: every small gray line on the page */
+.note,
+.source,
+.record .id,
+.record dt {
+  font-size: var(--size-caption);
+  color: var(--gray);
+  font-weight: 400;
+}
+.note {
+  margin-bottom: 14px;
+}
+.note p {
+  margin: 0 0 6px;
+}
+.source {
+  margin-top: 18px;
+}
+
+/* Labels: controls, hints, links and the values in a record */
+.control label,
+.hint,
+.rowband-text,
+.record dd,
+.record .open,
+.empty {
+  font-size: var(--size-label);
+}
+
+/* ---- Selectors: recipient, bureau ---- */
+.control label {
+  font-weight: 600;
+}
+
+/* ---- What a click does, and the charts that take clicks ---- */
+.hint {
+  font-weight: 600;
+  margin: 4px 0 2px;
+}
+#grid img {
+  cursor: pointer;
+}
+
+/* The line above the overview: how to read it at the left, and at the right a key
+   for the hover band, a swatch of the band's gray wash beside what a click does */
+.hintrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+.rowkey {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: var(--size-label);
+  font-weight: 700;
+  color: var(--blue);
+}
+.rowkey-swatch {
+  width: 30px;
+  height: 14px;
+  background: color-mix(in srgb, var(--gray-light) 45%, transparent);
+  border: 1px solid var(--gray-light);
+  border-radius: 2px;
+}
+
+/* The outline around each panel's chart, in the cerulean the charts use for data, so
+   the chart stands apart from the text and controls around it. The padding sits
+   outside the chart's own wrapper, so the hover band, the "Show all" buttons and
+   the tooltip, which are placed against that wrapper, are not moved by it. */
+.chartframe {
+  background: var(--chart-background);
+  border: 2px solid var(--blue);
+  border-radius: 4px;
+  padding: 12px 14px;
+  margin-top: 8px;
+}
+
+/* The overview keeps a readable width; on a narrow screen it scrolls sideways */
+.scrollx {
+  overflow-x: auto;
+}
+.plotwrap {
+  position: relative;
+  min-width: 760px;
+}
+
+/* The band over the department row under the pointer: a light gray wash, with the
+   row's two shares and what a click does at its right end */
+.rowband {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--gray-light) 45%, transparent);
+  /* Hidden until the pointer is over a row; overview_hover.js shows and moves it,
+     and the short transition lets it glide from one row to the next. */
+  display: none;
+  align-items: center;
+  justify-content: flex-end;
+  transition: top 70ms ease-out;
+}
+.rowband-text {
+  background: var(--chart-background);
+  padding: 2px 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+}
+/* The row's two shares in navy; the action in the cerulean every link uses */
+.rowband-figures {
+  font-weight: 600;
+  color: var(--navy);
+  margin-right: 12px;
+}
+.rowband-action {
+  font-weight: 700;
+  color: var(--blue);
+}
+
+/* ---- Links that change the view: back, show all ---- */
+/* "‹ All departments": a large outlined button above the recipient selector, so the
+   way back is the first thing a reader sees once a department is open */
+.back {
+  display: inline-block;
+  margin: 4px 0 14px;
+  padding: 8px 16px;
+  font-size: var(--size-subtitle);
+  font-weight: 700;
+  color: var(--blue);
+  background: var(--chart-background);
+  border: 2px solid var(--blue);
+  border-radius: 4px;
+  text-decoration: none;
+}
+.back:hover,
+.back:focus {
+  background: var(--blue);
+  color: var(--chart-background);
+  text-decoration: none;
+}
+
+/* ---- "Show all" on the heading line of a group shown in part ---- */
+.group-toggle {
+  position: absolute;
+  right: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-size: var(--size-caption);
+  font-weight: 700;
+  color: var(--blue);
+  background: var(--chart-background);
+  border: 1px solid var(--blue);
+  border-radius: 3px;
+  text-decoration: none;
+}
+.group-toggle:hover {
+  background: var(--blue);
+  color: var(--background);
+  text-decoration: none;
+}
+
+/* ---- The name of the square under the pointer ---- */
+.gridwrap {
+  position: relative;
+}
+.tip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 10;
+  background: var(--ink);
+  color: var(--background);
+  font-size: var(--size-caption);
+  padding: 5px 8px;
+  border-radius: 3px;
+  max-width: 300px;
+}
+
+/* ---- The selected system's record ----
+   The gold edge appears only with a selection, and ties the record to the square
+   outlined in gold (Rule 5). */
+.record {
+  border: 1px solid var(--gray-light);
+  padding: 14px 16px;
+}
+.record.selected {
+  border-left: 5px solid var(--highlight);
+}
+.record h3 {
+  margin-top: 0;
+}
+.record .id {
+  margin-bottom: 10px;
+}
+.record dt {
+  margin-top: 8px;
+}
+.record dd {
+  margin: 0;
+}
+.record .open {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 8px 12px;
+  font-weight: 700;
+  background: var(--blue);
+  color: var(--background);
+  text-decoration: none;
+  border-radius: 4px;
+}
+.empty {
+  color: var(--gray);
+}
+
+/* ---- The two tabs at the top of the page ----
+   Labels at the brief's subtitle size; the tab on screen is in ink with a cerulean
+   edge, the other in the cerulean every link uses. */
+.wrap > .tabbable > .nav-tabs {
+  border-bottom: 2px solid var(--gray-light);
+  margin-bottom: 18px;
+}
+.wrap > .tabbable > .nav-tabs > li > a {
+  font-size: var(--size-subtitle);
+  font-weight: 700;
+  color: var(--blue);
+  border: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  background: transparent;
+}
+/* Under the pointer, a tab gets a light edge and no gray box */
+.wrap > .tabbable > .nav-tabs > li > a:hover,
+.wrap > .tabbable > .nav-tabs > li > a:focus {
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid var(--gray-light);
+}
+.wrap > .tabbable > .nav-tabs > li.active > a,
+.wrap > .tabbable > .nav-tabs > li.active > a:hover,
+.wrap > .tabbable > .nav-tabs > li.active > a:focus {
+  color: var(--ink);
+  border: none;
+  border-bottom: 3px solid var(--blue);
+  background: transparent;
+}
+
+/* ---- The "what the records hold" tab ---- */
+/* The color key above the chart: a swatch and a name for each exemption group */
+.flowkey {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  margin: 6px 0 2px;
+  font-size: var(--size-label);
+}
+.flowkey-title {
+  font-weight: 600;
+}
+.flowkey-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.flowkey-swatch {
+  width: 22px;
+  height: 12px;
+  border: 1px solid var(--navy);
+}
+/* The note beside the pointer: the block's or ribbon's name over its figures */
+#flow_tip .tip-title {
+  display: block;
+  font-weight: 700;
+}
+/* The selected flow's panel sits under the chart */
+#flow_summary .record {
+  margin-top: 14px;
+  background: var(--chart-background);
+}
+/* The line above the chart once a block is chosen: its name in a gold-edged tag
+   (the gold that outlines it in the chart), its figures, then the way back */
+.readout-block {
+  display: inline-block;
+  padding: 1px 8px;
+  margin-right: 8px;
+  border-left: 5px solid var(--highlight);
+  background: var(--chart-background);
+  font-weight: 700;
+}
+.readout .clear {
+  margin-left: 12px;
+  font-weight: 700;
+  color: var(--blue);
+  text-decoration: none;
+}
+/* The flow chart needs more width than the overview before its labels crowd, so on
+   a narrow screen it scrolls sideways sooner */
+.flowwrap {
+  min-width: 940px;
+}
+/* How the systems are counted, under the chart */
+.method {
+  margin-top: 14px;
+}
+/* The two blocks the chosen flow runs between, each under its question */
+.flowends {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px 14px;
+}
+.flowend-question {
+  display: block;
+  font-size: var(--size-caption);
+  color: var(--gray);
+}
+.flowend-block,
+.flowends .arrow {
+  font-size: var(--size-subtitle);
+  font-weight: 700;
+}
+/* Its systems: one row each, one column per fact */
+.flowtable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 6px;
+  font-size: var(--size-label);
+}
+.flowtable th {
+  text-align: left;
+  font-size: var(--size-caption);
+  color: var(--gray);
+  border-bottom: 2px solid var(--navy);
+  padding: 4px 14px 5px 0;
+}
+.flowtable td {
+  padding: 6px 14px 6px 0;
+  border-bottom: 1px solid var(--gray-light);
+  vertical-align: top;
+}
+.flowtable td.number {
+  white-space: nowrap;
+  color: var(--gray);
+}
+.flowtable td.exemption {
+  white-space: nowrap;
+  padding-right: 0;
+}
+.flowtable a {
+  color: var(--blue);
+  font-weight: 600;
+}
+#flow_show_all {
+  display: inline-block;
+  margin-top: 10px;
+  font-weight: 700;
+  color: var(--blue);
+}
+/* The department selector with the bureau selector beside it, when it is shown */
+.controlrow .control {
+  display: inline-block;
+  vertical-align: top;
+  margin-right: 16px;
+}

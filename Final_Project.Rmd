@@ -1,0 +1,286 @@
+---
+title: "Mapping the Federal Data Ecosystem: Privacy, Data Sharing, and Governance under the Privacy Act"
+subtitle: "Final Project, PPOL 5202"
+author: "Graham Chickering"
+date: "December 16, 2026"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    toc_float: true
+    self_contained: true
+---
+
+```{r setup, include=FALSE}
+# Each figure is built by a script in its own folder, sourced below.
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE,
+                      dev = "ragg_png", out.width = "100%")
+library(tidyverse)
+source("theme_project.R")
+
+# A share as a whole-number percentage.
+pct <- function(x) percent(x, accuracy = 1)
+```
+
+```{css, echo=FALSE}
+/* The page uses the window's full width and the contents list a narrow column, so the
+   figures are shown close to their drawn size and their text stays readable.
+   Paragraphs, lists and tables keep a line length that is comfortable to read. */
+/* Selectors carry the "div" prefix so they outrank R Markdown's own div.main-container
+   and div.tocify rules, which otherwise cap the page at 1200px and the list at 20%. */
+div.main-container { max-width: 1900px; }
+@media (min-width: 992px) {
+  div.main-container > .row > .col-md-3 { width: 20%; }
+  div.main-container > .row > .col-md-9 { width: 80%; }
+  /* The contents list is fixed to the window, so it is sized from the window width to
+     stay inside its 20% column (less the column's padding) and never overlap the text. */
+  div.tocify { width: calc(20vw - 40px); max-width: 300px; }
+}
+.main-container p, .main-container ul, .main-container ol, .main-container table { max-width: 900px; }
+```
+
+# The problem: public notices, fragmented understanding
+
+Federal agencies collect and maintain personal information to administer benefits, collect taxes, enforce laws, and deliver public services. Sharing this information can improve government efficiency and coordination, but it also raises important questions about how personal records are used, who is permitted to receive them, and what rights individuals retain over information held about them. 
+
+The Privacy Act of 1974 provides a legal framework for federal recordkeeping and the protection of personal information. Under the Act, agencies publish System of Records Notices (SORNs) describing the records they maintain about individuals, the purposes for which those records are collected, and the circumstances under which information may be disclosed. The Act also establishes individual rights to access and request amendments to records, subject to certain exceptions and exemptions. These notices provide an important source of public information about federal data governance, although they describe authorized practices rather than whether particular disclosures or access denials actually occurred.
+
+Public availability does not necessarily translate into meaningful transparency. Thousands of notices are distributed across agencies, written in complex administrative language, and revised over time. Examining them collectively helps researchers identify common practices, unusual arrangements, and differences in disclosure permissions and access rights.
+
+The intended audience is a hypothetical public-interest privacy organization, particularly attorneys and policy researchers. For these researchers, the challenge extends beyond locating notices to identifying practices deserving closer attention and directing limited investigative resources toward them.
+
+# First, where are the records? Scale is not the same as oversight risk
+
+For a privacy researcher examining federal recordkeeping practices, a natural starting point is identifying which departments maintain the most systems of records. Larger inventories represent more systems to review, but the number of systems alone reveals little about the information they contain, how it may be used, or the protections available to individuals. This first visualization compares the distribution of systems across the 15 executive departments, including their constituent bureaus, while distinguishing systems that claim Privacy Act exemptions.
+
+```{r systems-by-department-code, include=FALSE}
+source("dataviz5/systems_by_department.R")
+```
+
+```{r systems-by-department, fig.width=12.5, fig.height=8.7}
+systems_by_department
+```
+
+`r largest$department` maintains the largest inventory, accounting for `r comma(largest$systems)` of the `r comma(total_systems)` systems examined. However, only `r pct(largest$exempt_share)` of its systems claim an exemption. By comparison, `r highest$department` maintains `r comma(highest$systems)` systems, but `r pct(highest$exempt_share)` claim exemptions. This contrast illustrates why departments with the largest recordkeeping inventories are not necessarily those with the highest prevalence of claimed exemptions.
+
+For privacy researchers, these differences provide two distinct ways to prioritize further examination. System counts help establish the scale of an agency's recordkeeping responsibilities, while exemption rates identify where claims to limit certain Privacy Act protections are more prevalent. Neither measure establishes that individuals face greater privacy risks or have been denied access to their records. Instead, the comparison demonstrates why understanding federal recordkeeping requires looking beyond inventory size to the rules governing individual systems. The next question is what those rules permit agencies to disclose, and to whom.
+
+# Next, who may receive the information? The permissions behind the inventories
+
+The number of systems an agency maintains provides only a partial picture of federal recordkeeping. Equally important is understanding what agencies are authorized to do with the information those systems contain. Under the Privacy Act, agencies may establish *routine uses* that permit disclosures without individual consent for purposes compatible with those for which the records were collected. This heatmap examines how frequently systems across the 15 executive departments authorize disclosures to different categories of recipients, revealing both common practices and differences between departments.
+
+```{r department-heatmap-code, include=FALSE}
+source("dataviz1/department_heatmap.R")
+```
+
+```{r department-heatmap, fig.width=13, fig.height=8.8}
+department_heatmap
+```
+
+```{r heatmap-figures, include=FALSE}
+share_for <- function(department, recipient) {
+  heatmap_data %>%
+    filter(Department == department, `Recipient category` == recipient) %>%
+    pull(share) %>%
+    pct()
+}
+
+# The three departments whose systems most often name a foreign government.
+foreign_leaders <- heatmap_data %>%
+  filter(!reference, `Recipient category` == "foreign") %>%
+  slice_max(share, n = 3, with_ties = FALSE) %>%
+  mutate(text = str_glue("{pct(share)} at {Department}")) %>%
+  pull(text)
+
+# The widest and narrowest department shares for courts, the most common recipient.
+courts_range <- heatmap_data %>%
+  filter(!reference, `Recipient category` == "courts") %>%
+  arrange(share)
+```
+
+Several disclosure categories appear throughout the federal government. Across the 15 departments, `r share_for(all_executive_departments, "courts")` of systems explicitly authorize disclosures to courts, `r share_for(all_executive_departments, "federal_agency")` to other federal agencies, `r share_for(all_executive_departments, "congress")` to Congress, and `r share_for(all_executive_departments, "law_enforcement")` to law enforcement. Each appears in roughly half of all systems, which suggests that these permissions are common features of federal recordkeeping rather than practices limited to a few departments. They are not uniform, however: the share of systems naming courts runs from `r pct(first(courts_range$share))` at `r first(courts_range$Department)` to `r pct(last(courts_range$share))` at `r last(courts_range$Department)`. For researchers, these patterns establish a useful baseline against which to evaluate individual systems.
+
+Other permissions vary considerably across departments. Foreign-government recipients, for example, appear in `r share_for(all_executive_departments, "foreign")` of systems overall, compared with `r foreign_leaders[1]`, `r foreign_leaders[2]`, and `r foreign_leaders[3]`. These differences may reflect the distinct responsibilities of those departments, but they also illustrate why disclosure permissions should be evaluated in their institutional context rather than treated as inherently concerning.
+
+For privacy researchers, the heatmap provides a way to distinguish widespread disclosure practices from those concentrated in particular departments and identify systems that merit closer examination. However, these percentages describe permissions documented in notices, not actual transfers, and each share is out of all of a department's active systems, including the `r comma(systems_without_uses)` with no routine use on file. Some of those notices incorporate department-wide routine uses by reference, so the shares may understate certain permissions, most of all at departments such as Defense where many systems list none. Understanding these patterns is an important starting point, but it also raises another question: **how do disclosure permissions change as federal policies and priorities evolve?**
+
+# Permissions can change quickly: the Do Not Pay example
+
+The previous heatmap provides a snapshot of authorized disclosures, but these permissions are not static. Federal agencies can revise routine uses as government priorities and information-sharing needs change, sometimes updating multiple systems through a single notice. The expansion of disclosures supporting the Treasury Department's Do Not Pay service illustrates how a government-wide policy initiative can reshape documented permissions across agencies. In March 2025, Executive Order 14249 directed changes to support screening for improper payments, followed by an August 2025 Office of Management and Budget memorandum providing standardized routine-use language.
+
+```{r do-not-pay-code, include=FALSE}
+source("dataviz2/do_not_pay_growth.R")
+```
+
+```{r do-not-pay, fig.width=11, fig.height=9.9}
+do_not_pay_chart
+```
+
+```{r do-not-pay-figures, include=FALSE}
+do_not_pay_leaders <- department_totals %>%
+  arrange(desc(today)) %>%
+  slice_head(n = 3) %>%
+  mutate(department = as.character(department))
+```
+
+At the time of the executive order, `r start_total` systems across the executive departments included a Do Not Pay routine use. By `r long_date(chart_end)`, that number had increased to `r final_total`. Rather than growing steadily, the timeline shows several substantial increases between late November 2025 and May 2026. These jumps reflect how agencies can update disclosure permissions across numerous systems through consolidated notices. By the end of the observed period, the largest counts were in `r do_not_pay_leaders$department[1]` (`r do_not_pay_leaders$today[1]` systems), `r do_not_pay_leaders$department[2]` (`r do_not_pay_leaders$today[2]`), and `r do_not_pay_leaders$department[3]` (`r do_not_pay_leaders$today[3]`).
+
+For privacy researchers, this example demonstrates why understanding the current inventory of disclosure permissions is not enough. Changes in federal policy can introduce new permissions across many systems within a relatively short period, making it important to monitor proposed amendments and identify opportunities for public comment. The timeline documents changes in authorization, not whether records were actually transferred to Do Not Pay or used in payment screening.
+
+Together, the first three visualizations establish where federal records are maintained, who may receive information from them, and how those permissions can change. But another important question remains: **what rights do individuals retain to access information maintained about them, particularly in systems that authorize disclosures to others?**
+
+# From seeing a pattern to investigating a system
+
+```{r app-figures, include=FALSE}
+# The numbers quoted below, from the file the application reads.
+app_systems <- read_csv("dataviz4_6/app/data/systems_exemptions.csv", show_col_types = FALSE) %>%
+  mutate(exempt = exemption %in% c("strong", "limited"))
+
+app_rates <- function(data) {
+  data %>% summarise(systems = n(), any = mean(exempt), strong = mean(exemption == "strong"))
+}
+app_overall         <- app_systems %>% app_rates()
+app_highest         <- app_systems %>% group_by(department) %>% app_rates() %>% slice_max(any, n = 1)
+
+# ---- Findings from the first tab ----
+# The leading department under each recipient filter; the text says it is the same one
+# every time, so the report stops if that is no longer true.
+app_filters <- c("law_enforcement", "foreign", "contractor", "commercial", "state_local")
+app_filter_leaders <- map_chr(app_filters, function(filter_column) {
+  app_systems %>%
+    filter(.data[[filter_column]]) %>%
+    group_by(department) %>%
+    app_rates() %>%
+    slice_max(any, n = 1, with_ties = FALSE) %>%
+    pull(department)
+})
+stopifnot(n_distinct(app_filter_leaders) == 1)
+
+app_bureau <- function(bureau) {
+  app_systems %>% filter(agency == bureau) %>% app_rates()
+}
+bureau_ice  <- app_bureau("U.S. Immigration and Customs Enforcement")
+bureau_fema <- app_bureau("Federal Emergency Management Agency")
+
+```
+
+The preceding visualizations reveal government-wide patterns, but researchers also need to identify the systems behind them. The [interactive Shiny application](https://gc1007.shinyapps.io/Privacy_Act_Visuals/) supports this through two tabs, each offering an overview, filters, and click-through access to individual systems.
+
+The first tab, "Exemptions by department," compares strong and any claimed exemptions across the 15 executive departments. A recipient filter restricts the comparison to systems permitting disclosures to law enforcement, foreign governments, contractors, commercial firms, or state and local agencies. The figure shows the default view; clicking a department opens its systems.
+
+```{r exemptions-by-department-code, include=FALSE}
+source("dataviz4_6/exemptions_by_department.R")
+```
+
+```{r exemptions-by-department, fig.width=11.5, fig.height=8}
+exemptions_by_department
+```
+
+This chart supports a comparison across departments that a count of systems cannot. Each row sets a department's share of systems with a strong exemption beside its share with any exemption, so the distance between the two dots shows how much of a department's claims are limited rather than strong. The top row and the dashed lines give the same two shares for all 15 departments together, which lets a user read any department as above or below the government-wide level. `r app_highest$department` stands out on both measures, with `r pct(app_highest$any)` of its systems claiming an exemption against `r pct(app_overall$any)` overall.
+
+The recipient filter turns that comparison into a more specific question: among the systems that may be disclosed to a particular recipient, which departments most often limit a person's access? A user can check whether a department's position depends on who its records may go to. `r app_highest$department` stays at the top under each of the five recipient choices. A department's rate can still conceal wide differences among its bureaus. Within Homeland Security, for example, Immigration and Customs Enforcement's systems claim exemptions far more often than the Federal Emergency Management Agency's (`r pct(bureau_ice$any)` against `r pct(bureau_fema$any)`). That is the question the views a click opens are designed to answer.
+
+Clicking a department opens a grid of its systems, grouped and colored by claimed exemption. The screenshot shows Homeland Security, with counts behind its exemption rate displayed in the heading. Researchers can retain the recipient filter or narrow the grid to a bureau to investigate which systems account for the department's rate.
+
+```{r app-department-grid, out.width="1040px"}
+knitr::include_graphics("screenshots/app_department_grid.png")
+```
+
+*Screenshot of the application's first tab after clicking the Homeland Security row.*
+
+Clicking a square opens the system's record. The screenshot shows Immigration and Customs Enforcement, with the ICE Intelligence Records System selected. The panel provides its system number, claimed exemption, cited Privacy Act subsections, publication and revision years, and a link to its FDSW record. Researchers can compare the general law-enforcement exemption in (j)(2) with narrower exemptions in (k) and identify notices warranting closer examination.
+
+```{r app-system-record, out.width="1040px"}
+knitr::include_graphics("screenshots/app_system_record.png")
+```
+
+*Screenshot of the same tab narrowed to Immigration and Customs Enforcement, with one system selected.*
+
+**The application's primary value is turning aggregate findings into targeted research questions.** Researchers can narrow department-level patterns by recipient and bureau, then examine individual notices. Counts remain important when interpreting percentages for small filtered groups. The next section presents the second tab, "What the records hold."
+
+# The central tension: what records contain, where they may go, and who can see them
+
+Under the Privacy Act, agencies may claim exemptions from certain requirements, including individual access and amendment provisions. **Where do permissions to disclose personal information overlap with exemptions that may limit an individual's ability to examine or challenge that information?**
+
+The application's second tab compares three characteristics: record contents, authorized recipients, and claimed exemptions. Users select two characteristics for the chart's columns and can filter by department or bureau. The panels below compare contents and recipients separately against exemptions; a third pairing compares contents with recipients.
+
+Each ribbon represents systems sharing the characteristics of its two connected blocks, colored by claimed exemption. Hovering reveals counts, while clicking lists the systems and links to their FDSW records. Each system is assigned one content and one recipient category using priority rules, even when several apply. Systems with unclassified contents or without a displayed recipient category are excluded. Ribbons represent groups of systems, not actual transfers.
+
+```{r records-flow-code, include=FALSE}
+source("dataviz4_6/records_flow.R")
+
+# ---- Findings from the second tab ----
+# `flow_systems` (from dataviz4_6/records_flow.R) is the set of systems that tab shows.
+flow_criminal_foreign <- flow_systems %>%
+  filter(flow_content == "Criminal history", flow_recipient == "Foreign government") %>%
+  app_rates()
+```
+
+```{r records-flow, fig.width=12.5, fig.height=14.6}
+records_flow
+```
+
+The ribbons show how each content or recipient category divides among exemption groups. Consistent exemption colors allow the same interpretation across all column pairings.
+
+The screenshot shows the contents-versus-recipients pairing after selecting the criminal-history to foreign-government ribbon. The highlighted flow and its count reveal how frequently this combination occurs and how its systems divide among exemption groups. Researchers can compare other combinations or repeat the analysis within a department or bureau.
+
+```{r app-flow-selected, out.width="1040px"}
+knitr::include_graphics("screenshots/app_flow_selected.png")
+```
+
+*Screenshot of the application's second tab with the criminal history to foreign government flow selected.*
+
+Selecting a ribbon also lists its systems, most recently revised first, with their numbers, bureaus, exemptions, and FDSW links. This example brings together the FBI's National Crime Information Center and several Immigration and Customs Enforcement systems, providing a cross-department reading queue that would be difficult to assemble through individual notice searches.
+
+```{r app-flow-systems, out.width="1040px"}
+knitr::include_graphics("screenshots/app_flow_systems.png")
+```
+
+*Screenshot of the list that opens under the chart for the selected flow.*
+
+**Examining record contents, disclosure permissions, and exemptions together helps identify systems warranting closer investigation.** The application connects these patterns to individual systems and their underlying notices.
+
+# What the client can do with this analysis
+
+**Claimed exemptions are more prevalent among certain types of systems and disclosure permissions than others, making inventory size alone an incomplete basis for prioritizing research.** `r largest$department` keeps the most systems but claims an exemption on only `r pct(largest$exempt_share)` of them, while `r highest$department` claims one on `r pct(highest$exempt_share)`. Among the systems whose contents and recipients could be classified, `r share_exempt(content_notes, "Criminal history")` of those holding criminal-history information claim an exemption, as do `r share_exempt(recipient_notes, "Foreign government")` of those that may be disclosed to a foreign government, against `r pct(overall_exempt_share)` overall. Where the two meet, in the `r comma(flow_criminal_foreign$systems)` criminal-history systems that may be disclosed to a foreign government, `r pct(flow_criminal_foreign$any)` claim an exemption. This overlap provides a specific set of systems for further investigation.
+
+For the hypothetical privacy organization, **the primary value of this analysis is its ability to support more targeted and systematic investigations.** Researchers can compare departments, identify systems with particular combinations of permissions and exemptions, and examine underlying notices. Monitoring changes, as illustrated by Do Not Pay, can also identify opportunities for public comment.
+
+These findings guide further investigation rather than establish privacy violations or improper disclosures. Together, the static visualizations and interactive application help researchers develop informed questions and allocate investigative and advocacy resources more effectively.
+
+# Next steps
+
+The next phase would integrate these visualizations into Federal Data Sharing Watch (FDSW), adapting the R-based analysis to its Python and TypeScript architecture and connecting aggregate findings with individual systems and source notices.
+
+**Expand the scope of the visualizations.** Explore additional relationships between record contents, recipients, and exemptions, incorporate historical comparisons, and extend coverage beyond the 15 executive departments.
+
+**Enhance interactivity and usability.** Introduce customizable comparison groups, granular filtering, dynamic sorting, contextual tooltips, and adjustable detail. Export options would support policy briefs, legal research, and advocacy materials.
+
+**Develop a more integrated investigative workflow.** Connect visualizations through shared filters and selections, allowing researchers to narrow government-wide findings to relevant systems and notices. Engagement with privacy attorneys and policy researchers would help validate design assumptions and prioritize future capabilities.
+
+# Data and reproducibility
+
+All visualizations were developed in R using the datasets included in the project's `data/` directory and a shared design system defined in `theme_project.R`. The submitted `README.md` documents the project structure, dependencies, and instructions for reproducing the analysis. The report can be reproduced by knitting the R Markdown file from the project directory. The interactive application can be run separately from `dataviz4_6/app/` using `shiny::runApp()`, with its own prepared data and theme files included for deployment.
+
+| Data | Source | Snapshot | Used in |
+|---|---|---|---|
+| Systems of records, agency registry, and routine uses in force | Federal Data Sharing Watch, Georgetown University | October 6, 2026 | Department treemap, recipient heatmap, records-flow visualization, and Shiny application |
+| System profiles describing record contents | Federal Data Sharing Watch | November 15, 2026 | Records-flow visualization and Shiny application's second tab |
+| Systems with Do Not Pay routine uses | Federal Data Sharing Watch | October 26, 2026 | Do Not Pay timeline |
+
+Federal Data Sharing Watch (FDSW) structures System of Records Notices published in the Federal Register. I developed the platform and its data pipeline with Professor Jake Platner at Georgetown University's Massive Data Institute. The original exports are preserved in `data/FDSW/`, with snapshot dates documented in the corresponding figure captions.
+
+Two limitations are important when interpreting the findings. Published notices describe authorized disclosures and claimed exemptions, not actual data transfers or access denials. Automated extraction and classification may introduce errors in individual records.
+
+# Sources
+
+- Massive Data Institute, Georgetown University. *Federal Data Sharing Watch.* <https://fdsw-web-1019677347949.us-central1.run.app/>
+- U.S. Department of Justice. *Overview of the Privacy Act of 1974* (2020 edition), Disclosures to Third Parties. <https://www.justice.gov/opcl/overview-privacy-act-1974-2020-edition/disclosures-third-parties>
+- Executive Order 14249 (March 25, 2025), *Protecting America's Bank Account Against Fraud, Waste, and Abuse.* <https://www.whitehouse.gov/presidential-actions/2025/03/protecting-americas-bank-account-against-fraud-waste-and-abuse/>
+- OMB Memorandum M-25-32 (August 20, 2025), *Preventing Improper Payments and Protecting Privacy Through Do Not Pay.* <https://www.whitehouse.gov/wp-content/uploads/2025/08/M-25-32-Preventing-Improper-Payments-and-Protecting-Privacy-Through-Do-Not-Pay.pdf>
+
+# Use of AI
+
+I used ChatGPT and Claude Code to support code development, visualization design, and writing. AI assisted with generating and troubleshooting R code, exploring visualization approaches, developing mockups, refactoring scripts, organizing project files, and structuring the Shiny application.
+
+AI also supported report drafting, formatting, and transitions between visualizations. I reviewed and modified generated code and writing, rejected suggestions that did not align with the data or objectives, and checked figures and interpretations against the underlying data. The final analytical and design decisions reflect my own evaluation of the findings and intended audience.

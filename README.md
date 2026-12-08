@@ -2,7 +2,9 @@
 
 Final project for PPOL 5202 (Data Visualization for Data Science), Fall 2026, by Graham Chickering. A portfolio of figures and one interactive application on what federal System of Records Notices permit agencies to do with personal records, built in R on one shared design system.
 
-`Final_Project.html` is the finished report, also published at <https://gchickering21.github.io/privacy-act-dataviz/>; `index.html` is a copy of it that GitHub Pages serves, so copy the report over it after each knit. Everything else in this folder is what is needed to rebuild it and the application from scratch.
+**Read the report online: <https://gchickering21.github.io/privacy-act-dataviz/>** (interactive application: <https://gc1007.shinyapps.io/Privacy_Act_Visuals/>)
+
+`Final_Project.html` is the finished report. `index.html` is a copy of it that GitHub Pages serves at the address above, so copy the report over it after each knit. Everything else in this folder is what is needed to rebuild it and the application from scratch.
 
 ## Reproduce everything
 

@@ -14,7 +14,10 @@ output:
 ```{r setup, include=FALSE}
 # Each figure is built by a script in its own folder, sourced below.
 knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE,
-                      dev = "ragg_png", out.width = "100%")
+                      dev = "ragg_png", out.width = "100%",
+                      # Drawn at twice this resolution, so a figure stays sharp when it
+                      # is shown wide or opened full-window.
+                      dpi = 110)
 library(tidyverse)
 source("theme_project.R")
 
@@ -23,20 +26,58 @@ pct <- function(x) percent(x, accuracy = 1)
 ```
 
 ```{css, echo=FALSE}
-/* The page uses the window's full width and the contents list a narrow column, so the
-   figures are shown close to their drawn size and their text stays readable.
+/* The figures are drawn 11 to 13 inches wide, so their text is only readable when the
+   page gives them that much room. The page therefore uses the window's full width.
    Paragraphs, lists and tables keep a line length that is comfortable to read. */
 /* Selectors carry the "div" prefix so they outrank R Markdown's own div.main-container
    and div.tocify rules, which otherwise cap the page at 1200px and the list at 20%. */
-div.main-container { max-width: 1900px; }
-@media (min-width: 992px) {
-  div.main-container > .row > .col-md-3 { width: 20%; }
-  div.main-container > .row > .col-md-9 { width: 80%; }
-  /* The contents list is fixed to the window, so it is sized from the window width to
-     stay inside its 20% column (less the column's padding) and never overlap the text. */
-  div.tocify { width: calc(20vw - 40px); max-width: 300px; }
+div.main-container { max-width: 2000px; }
+/* On a very wide window the contents list sits in a narrow column beside the report. */
+@media (min-width: 1700px) {
+  div.main-container > .row > .col-md-3 { width: 270px; }
+  div.main-container > .row > .col-md-9 { width: calc(100% - 270px); }
+  div.tocify { width: 230px; max-width: 230px; }
+}
+/* On a laptop-sized window that column would take a fifth of the page from the figures,
+   so the contents list moves above the report and the figures get the full width. */
+@media (max-width: 1699px) {
+  div.main-container > .row > .col-md-3,
+  div.main-container > .row > .col-md-9 { width: 100%; float: none; }
+  div#TOC, div.tocify { position: relative; width: 100%; max-width: 900px; max-height: none; }
 }
 .main-container p, .main-container ul, .main-container ol, .main-container table { max-width: 900px; }
+/* A paragraph that holds a figure is not held to the text's line length. */
+.main-container p:has(> img) { max-width: none; }
+
+/* Click a figure to open it across the whole window; click again or press Esc to close. */
+.main-container p > img { cursor: zoom-in; }
+#figure-zoom {
+  display: none; position: fixed; inset: 0; z-index: 2000; overflow: auto;
+  background: rgba(22, 46, 81, 0.92); padding: 24px; cursor: zoom-out;
+}
+#figure-zoom.open { display: block; }
+#figure-zoom img { display: block; margin: 0 auto; width: 100%; max-width: 2400px; height: auto; }
+```
+
+```{js, echo=FALSE}
+// Opens a clicked figure in an overlay that fills the window.
+document.addEventListener("DOMContentLoaded", function () {
+  var overlay = document.createElement("div");
+  overlay.id = "figure-zoom";
+  overlay.appendChild(document.createElement("img"));
+  document.body.appendChild(overlay);
+  function close() { overlay.classList.remove("open"); }
+  overlay.addEventListener("click", close);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+  document.querySelectorAll(".main-container p > img").forEach(function (img) {
+    img.title = "Click to enlarge";
+    img.addEventListener("click", function () {
+      overlay.firstChild.src = img.src;
+      overlay.classList.add("open");
+      overlay.scrollTop = 0;
+    });
+  });
+});
 ```
 
 # The problem: public notices, fragmented understanding
@@ -261,6 +302,8 @@ The next phase would integrate these visualizations into Federal Data Sharing Wa
 # Data and reproducibility
 
 All visualizations were developed in R using the datasets included in the project's `data/` directory and a shared design system defined in `theme_project.R`. The submitted `README.md` documents the project structure, dependencies, and instructions for reproducing the analysis. The report can be reproduced by knitting the R Markdown file from the project directory. The interactive application can be run separately from `dataviz4_6/app/` using `shiny::runApp()`, with its own prepared data and theme files included for deployment.
+
+This report is published at <https://gchickering21.github.io/privacy-act-dataviz/>, and the code and data behind it are in the repository at <https://github.com/gchickering21/privacy-act-dataviz>.
 
 | Data | Source | Snapshot | Used in |
 |---|---|---|---|

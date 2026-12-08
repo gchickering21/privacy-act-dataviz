@@ -1,13 +1,11 @@
 ---
-title: "Mapping the Federal Data Ecosystem: Privacy, Data Sharing, and Governance under the Privacy Act"
-subtitle: "Final Project, PPOL 5202"
+title: "Mapping the Federal Data Ecosystem"
+subtitle: "Privacy, Data Sharing, and Governance under the Privacy Act"
 author: "Graham Chickering"
 date: "December 16, 2026"
 output:
   html_document:
-    toc: true
-    toc_depth: 2
-    toc_float: true
+    toc: false
     self_contained: true
 ---
 
@@ -23,76 +21,110 @@ source("theme_project.R")
 
 # A share as a whole-number percentage.
 pct <- function(x) percent(x, accuracy = 1)
+
+# What every image tag carries: it loads when the reader nears it, and its shape
+# (width over height) is known beforehand so the page does not jump when it arrives.
+image_extra <- function(width, height) {
+  str_glue('loading="lazy" style="aspect-ratio: {width} / {height};"')
+}
 ```
 
 ```{css, echo=FALSE}
-/* The figures are drawn 11 to 13 inches wide, so their text is only readable when the
-   page gives them that much room. The page therefore uses the window's full width.
-   Paragraphs, lists and tables keep a line length that is comfortable to read. */
-/* Selectors carry the "div" prefix so they outrank R Markdown's own div.main-container
-   and div.tocify rules, which otherwise cap the page at 1200px and the list at 20%. */
-div.main-container { max-width: 2000px; }
-/* On a very wide window the contents list sits in a narrow column beside the report. */
-@media (min-width: 1700px) {
-  div.main-container > .row > .col-md-3 { width: 270px; }
-  div.main-container > .row > .col-md-9 { width: calc(100% - 270px); }
-  div.tocify { width: 230px; max-width: 230px; }
+/* ---- The page, in the design system of the figures ----
+   The colors are theme_project.R's (project_colors) and the typeface is the one the
+   figures are set in, so the page and its charts read as one piece. */
+@font-face { font-family: "Public Sans"; font-weight: 400; font-display: swap;
+             src: url("fonts/PublicSans-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Public Sans"; font-weight: 600; font-display: swap;
+             src: url("fonts/PublicSans-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Public Sans"; font-weight: 700; font-display: swap;
+             src: url("fonts/PublicSans-Bold.ttf") format("truetype"); }
+:root {
+  --ink: #1A1A1A; --page: #FAFBFC; --navy: #162E51; --blue: #00738F;
+  --gray: #63666A; --rule: #DDE2E8;
+  --text-column: 700px;      /* about 70 characters a line */
+  --table-column: 900px;
+  --figure-column: 1250px;   /* the figures are drawn 11 to 13 inches wide */
+  --screenshot-column: 1040px;
 }
-/* On a laptop-sized window that column would take a fifth of the page from the figures,
-   so the contents list moves above the report and the figures get the full width. */
-@media (max-width: 1699px) {
-  div.main-container > .row > .col-md-3,
-  div.main-container > .row > .col-md-9 { width: 100%; float: none; }
-  div#TOC, div.tocify { position: relative; width: 100%; max-width: 900px; max-height: none; }
-}
-.main-container p, .main-container ul, .main-container ol, .main-container table { max-width: 900px; }
-/* A paragraph that holds a figure is not held to the text's line length. */
-.main-container p:has(> img) { max-width: none; }
-/* A figure is wider than the text but does not run the whole width of the page. */
-.main-container p > img { max-width: 1250px; }
-@media (min-width: 1700px) { .main-container p > img { max-width: 1540px; } }
+@media (min-width: 1700px) { :root { --figure-column: 1540px; } }
 
-/* Click a figure to open it across the whole window; click again or press Esc to close. */
-.main-container p > img { cursor: zoom-in; }
+body {
+  font-family: "Public Sans", Helvetica, Arial, sans-serif;
+  font-size: 17px; line-height: 1.6; color: var(--ink); background: var(--page);
+}
+/* The "div" prefix outranks R Markdown's own cap on the page's width. */
+div.main-container { max-width: none; padding: 0 24px; }
+
+/* ---- Columns: text in a narrow centered column, figures in a wider one ---- */
+#header > *, .cover > *, .section > * {
+  max-width: var(--text-column); margin-left: auto; margin-right: auto;
+}
+.section > .section { max-width: none; }
+.section > table { max-width: var(--table-column); }
+.section > p:has(> img) { max-width: var(--figure-column); margin-top: 32px; margin-bottom: 32px; }
+.section > .figure { max-width: var(--screenshot-column); margin-top: 32px; margin-bottom: 36px; }
+.section img { display: block; width: 100%; height: auto; margin: 0 auto; }
+
+/* ---- Text ---- */
+h1, h2, h3, h4 { font-family: inherit; color: var(--navy); }
+.section.level1 > h1 { font-size: 32px; font-weight: 700; line-height: 1.2; margin-top: 0; margin-bottom: 22px; }
+.section h2 { font-size: 22px; font-weight: 700; margin-top: 36px; }
+p { margin: 0 0 18px; }
+a { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
+a:hover, a:focus { color: var(--navy); }
+code { font-size: 0.86em; color: var(--navy); background: #EEF2F6; padding: 1px 5px; border-radius: 3px; }
+.section > table { font-size: 15px; margin-top: 24px; margin-bottom: 28px; }
+.table > thead > tr > th { border-bottom: 2px solid var(--navy); color: var(--navy); font-size: 14px; }
+.table > tbody > tr > td { border-top: 1px solid var(--rule); }
+
+/* ---- Screenshots of the application: framed, with a caption under each ---- */
+.section > .figure img {
+  background: #FFFFFF; border: 1px solid var(--rule); border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(22, 46, 81, 0.08);
+}
+.figure .caption { margin: 10px 0 0; font-size: 14px; line-height: 1.45; color: var(--gray); }
+
+/* ---- The cover: the title block and the lines under it fill the first window ---- */
+#header { padding-top: 20vh; }
+#header h1.title { font-size: 52px; font-weight: 700; line-height: 1.08; letter-spacing: -0.01em; margin-top: 0; margin-bottom: 14px; }
+#header h3.subtitle { font-size: 24px; font-weight: 400; line-height: 1.3; color: var(--ink); margin-top: 0; margin-bottom: 26px; }
+#header h4.author, #header h4.date { font-size: 15px; font-weight: 600; color: var(--gray); margin-top: 0; margin-bottom: 2px; }
+.cover { padding: 22px 0 18vh; border-bottom: 1px solid var(--rule); }
+.cover .cover-summary { font-size: 19px; line-height: 1.5; margin-bottom: 28px; }
+.cover .cover-course { font-size: 15px; color: var(--gray); margin-bottom: 26px; }
+.cover-actions a { display: inline-block; margin: 0 18px 10px 0; font-weight: 600; }
+.cover-actions a.cover-button {
+  padding: 11px 20px; border-radius: 4px; background: var(--blue); color: #FFFFFF; text-decoration: none;
+}
+.cover-actions a.cover-button:hover, .cover-actions a.cover-button:focus { background: var(--navy); color: #FFFFFF; }
+@media (max-width: 767px) {
+  body { font-size: 16px; }
+  #header { padding-top: 10vh; }
+  #header h1.title { font-size: 36px; }
+  #header h3.subtitle { font-size: 20px; }
+  .section.level1 > h1 { font-size: 26px; }
+}
+
+/* ---- Click a figure to open it across the whole window; click again or Esc to close ---- */
+.section img { cursor: zoom-in; }
 #figure-zoom {
   display: none; position: fixed; inset: 0; z-index: 2000; overflow: auto;
   background: rgba(22, 46, 81, 0.92); padding: 24px; cursor: zoom-out;
 }
 #figure-zoom.open { display: block; }
 #figure-zoom img { display: block; margin: 0 auto; width: 100%; max-width: 2400px; height: auto; }
-```
 
-```{js, echo=FALSE}
-// Opens a clicked figure in an overlay that fills the window.
-document.addEventListener("DOMContentLoaded", function () {
-  var overlay = document.createElement("div");
-  overlay.id = "figure-zoom";
-  overlay.appendChild(document.createElement("img"));
-  document.body.appendChild(overlay);
-  function close() { overlay.classList.remove("open"); }
-  overlay.addEventListener("click", close);
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
-  document.querySelectorAll(".main-container p > img").forEach(function (img) {
-    img.title = "Click to enlarge";
-    img.addEventListener("click", function () {
-      overlay.firstChild.src = img.src;
-      overlay.classList.add("open");
-      overlay.scrollTop = 0;
-    });
-  });
-});
-```
-
-```{css, echo=FALSE}
 /* ---- One section in focus at a time ----
    Each top-level section is a chapter at least one window tall. The chapter under the
    reader's eye is at full strength and the others fade back, so the page reads one
-   section at a time while staying a single scroll. The script below adds the
-   "chapters" class, so the report is fully visible if the script does not run. */
+   section at a time while staying a single scroll. A faded chapter stays legible, so a
+   search of the page never lands on text that cannot be read. The script below adds
+   the "chapters" class, so the report is fully visible if the script does not run. */
 body.chapters .section.level1 {
   min-height: 100vh;
-  padding: 9vh 0 22vh;
-  opacity: 0.07;
+  padding: 10vh 0 22vh;
+  opacity: 0.25;
   transition: opacity 0.45s ease;
 }
 body.chapters .section.level1.in-focus { opacity: 1; }
@@ -100,7 +132,7 @@ body.chapters .section.level1.in-focus { opacity: 1; }
   body.chapters .section.level1 { transition: none; }
 }
 /* Room at the right edge for the progress rail. */
-@media (min-width: 768px) { body.chapters .toc-content { padding-right: 56px; } }
+@media (min-width: 768px) { body.chapters div.main-container { padding-right: 56px; } }
 
 /* The progress rail: one dot per section, at the right edge of the window. */
 #chapter-rail {
@@ -109,15 +141,15 @@ body.chapters .section.level1.in-focus { opacity: 1; }
 }
 #chapter-rail button {
   position: relative; width: 12px; height: 12px; padding: 0; border-radius: 50%;
-  border: 2px solid #162E51; background: transparent; cursor: pointer;
+  border: 2px solid var(--navy); background: transparent; cursor: pointer;
 }
-#chapter-rail button.current { background: #00738F; border-color: #00738F; transform: scale(1.3); }
+#chapter-rail button.current { background: var(--blue); border-color: var(--blue); transform: scale(1.3); }
 /* A dot's section title, shown to its left on hover or keyboard focus. */
 #chapter-rail button::after {
   content: attr(data-title);
   position: absolute; right: 22px; top: 50%; transform: translateY(-50%);
   white-space: nowrap; padding: 4px 9px; border-radius: 3px;
-  background: #162E51; color: #FFFFFF; font-size: 13px;
+  background: var(--navy); color: #FFFFFF; font-size: 13px;
   opacity: 0; pointer-events: none; transition: opacity 0.15s ease;
 }
 #chapter-rail button:hover::after, #chapter-rail button:focus-visible::after { opacity: 1; }
@@ -126,13 +158,33 @@ body.chapters .section.level1.in-focus { opacity: 1; }
 /* On paper every section prints at full strength, with no rail. */
 @media print {
   body.chapters .section.level1 { opacity: 1; min-height: 0; padding: 0; }
-  #chapter-rail { display: none; }
+  #header { padding-top: 0; }
+  .cover { padding-bottom: 24px; }
+  #chapter-rail, .cover-actions { display: none; }
 }
 ```
 
 ```{js, echo=FALSE}
-// Marks the section under the reader's eye as "in-focus" and keeps the rail in step.
 document.addEventListener("DOMContentLoaded", function () {
+
+  // ---- A clicked figure opens in an overlay that fills the window ----
+  var overlay = document.createElement("div");
+  overlay.id = "figure-zoom";
+  overlay.appendChild(document.createElement("img"));
+  document.body.appendChild(overlay);
+  function closeOverlay() { overlay.classList.remove("open"); }
+  overlay.addEventListener("click", closeOverlay);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeOverlay(); });
+  document.querySelectorAll(".section img").forEach(function (img) {
+    img.title = "Click to enlarge";
+    img.addEventListener("click", function () {
+      overlay.firstChild.src = img.src;
+      overlay.classList.add("open");
+      overlay.scrollTop = 0;
+    });
+  });
+
+  // ---- The section under the reader's eye is "in-focus", and the rail keeps in step ----
   var sections = Array.prototype.slice.call(document.querySelectorAll(".section.level1"));
   if (!sections.length) return;
   document.body.classList.add("chapters");
@@ -156,16 +208,17 @@ document.addEventListener("DOMContentLoaded", function () {
   document.body.appendChild(rail);
 
   // The section in focus is the one crossing a line 40% of the way down the window;
-  // between two sections, the nearer one.
+  // between two sections, the nearer one. On the cover, above them all, none is.
   var waiting = false;
   function update() {
     waiting = false;
-    var line = window.innerHeight * 0.4, best = 0, bestGap = Infinity;
+    var line = window.innerHeight * 0.4, best = -1, bestGap = Infinity;
     sections.forEach(function (section, i) {
       var box = section.getBoundingClientRect();
       var gap = box.top > line ? box.top - line : (box.bottom < line ? line - box.bottom : 0);
       if (gap < bestGap) { bestGap = gap; best = i; }
     });
+    if (best === 0 && sections[0].getBoundingClientRect().top > window.innerHeight * 0.75) best = -1;
     sections.forEach(function (section, i) {
       section.classList.toggle("in-focus", i === best);
       dots[i].classList.toggle("current", i === best);
@@ -179,6 +232,12 @@ document.addEventListener("DOMContentLoaded", function () {
   update();
 });
 ```
+
+<div class="cover">
+<p class="cover-summary">What federal System of Records Notices permit agencies to do with personal records: who may receive them, and where a person's access to their own record is limited.</p>
+<p class="cover-course">Final project for PPOL 5202, Data Visualization for Data Science</p>
+<p class="cover-actions"><a class="cover-button" href="https://gc1007.shinyapps.io/Privacy_Act_Visuals/">Open the interactive application</a><a href="#the-problem-public-notices-fragmented-understanding">Start reading ↓</a></p>
+</div>
 
 # The problem: public notices, fragmented understanding
 
@@ -198,7 +257,7 @@ For a privacy researcher examining federal recordkeeping practices, a natural st
 source("dataviz5/systems_by_department.R")
 ```
 
-```{r systems-by-department, fig.width=12.5, fig.height=8.7}
+```{r systems-by-department, fig.width=12.5, fig.height=8.7, out.extra=image_extra(12.5, 8.7)}
 systems_by_department
 ```
 
@@ -214,7 +273,7 @@ The number of systems an agency maintains provides only a partial picture of fed
 source("dataviz1/department_heatmap.R")
 ```
 
-```{r department-heatmap, fig.width=13, fig.height=8.8}
+```{r department-heatmap, fig.width=13, fig.height=8.8, out.extra=image_extra(13, 8.8)}
 department_heatmap
 ```
 
@@ -253,7 +312,7 @@ The previous heatmap provides a snapshot of authorized disclosures, but these pe
 source("dataviz2/do_not_pay_growth.R")
 ```
 
-```{r do-not-pay, fig.width=11, fig.height=9.9}
+```{r do-not-pay, fig.width=11, fig.height=9.9, out.extra=image_extra(11, 9.9)}
 do_not_pay_chart
 ```
 
@@ -313,7 +372,7 @@ The first tab, "Exemptions by department," compares strong and any claimed exemp
 source("dataviz4_6/exemptions_by_department.R")
 ```
 
-```{r exemptions-by-department, fig.width=11.5, fig.height=8}
+```{r exemptions-by-department, fig.width=11.5, fig.height=8, out.extra=image_extra(11.5, 8)}
 exemptions_by_department
 ```
 
@@ -323,19 +382,15 @@ The recipient filter turns that comparison into a more specific question: among 
 
 Clicking a department opens a grid of its systems, grouped and colored by claimed exemption. The screenshot shows Homeland Security, with counts behind its exemption rate displayed in the heading. Researchers can retain the recipient filter or narrow the grid to a bureau to investigate which systems account for the department's rate.
 
-```{r app-department-grid, out.width="1040px"}
+```{r app-department-grid, fig.cap="Screenshot of the application's first tab after clicking the Homeland Security row.", out.extra=image_extra(2080, 1371)}
 knitr::include_graphics("screenshots/app_department_grid.png")
 ```
 
-*Screenshot of the application's first tab after clicking the Homeland Security row.*
-
 Clicking a square opens the system's record. The screenshot shows Immigration and Customs Enforcement, with the ICE Intelligence Records System selected. The panel provides its system number, claimed exemption, cited Privacy Act subsections, publication and revision years, and a link to its FDSW record. Researchers can compare the general law-enforcement exemption in (j)(2) with narrower exemptions in (k) and identify notices warranting closer examination.
 
-```{r app-system-record, out.width="1040px"}
+```{r app-system-record, fig.cap="Screenshot of the same tab narrowed to Immigration and Customs Enforcement, with one system selected.", out.extra=image_extra(2080, 1296)}
 knitr::include_graphics("screenshots/app_system_record.png")
 ```
-
-*Screenshot of the same tab narrowed to Immigration and Customs Enforcement, with one system selected.*
 
 **The application's primary value is turning aggregate findings into targeted research questions.** Researchers can narrow department-level patterns by recipient and bureau, then examine individual notices. Counts remain important when interpreting percentages for small filtered groups. The next section presents the second tab, "What the records hold."
 
@@ -357,7 +412,7 @@ flow_criminal_foreign <- flow_systems %>%
   app_rates()
 ```
 
-```{r records-flow, fig.width=12.5, fig.height=14.6}
+```{r records-flow, fig.width=12.5, fig.height=14.6, out.extra=image_extra(12.5, 14.6)}
 records_flow
 ```
 
@@ -365,19 +420,15 @@ The ribbons show how each content or recipient category divides among exemption 
 
 The screenshot shows the contents-versus-recipients pairing after selecting the criminal-history to foreign-government ribbon. The highlighted flow and its count reveal how frequently this combination occurs and how its systems divide among exemption groups. Researchers can compare other combinations or repeat the analysis within a department or bureau.
 
-```{r app-flow-selected, out.width="1040px"}
+```{r app-flow-selected, fig.cap="Screenshot of the application's second tab with the criminal history to foreign government flow selected.", out.extra=image_extra(2080, 1860)}
 knitr::include_graphics("screenshots/app_flow_selected.png")
 ```
 
-*Screenshot of the application's second tab with the criminal history to foreign government flow selected.*
-
 Selecting a ribbon also lists its systems, most recently revised first, with their numbers, bureaus, exemptions, and FDSW links. This example brings together the FBI's National Crime Information Center and several Immigration and Customs Enforcement systems, providing a cross-department reading queue that would be difficult to assemble through individual notice searches.
 
-```{r app-flow-systems, out.width="1040px"}
+```{r app-flow-systems, fig.cap="Screenshot of the list that opens under the chart for the selected flow.", out.extra=image_extra(2016, 1504)}
 knitr::include_graphics("screenshots/app_flow_systems.png")
 ```
-
-*Screenshot of the list that opens under the chart for the selected flow.*
 
 **Examining record contents, disclosure permissions, and exemptions together helps identify systems warranting closer investigation.** The application connects these patterns to individual systems and their underlying notices.
 

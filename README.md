@@ -4,7 +4,7 @@ Final project for PPOL 5202 (Data Visualization for Data Science), Fall 2026, by
 
 **Read the report online: <https://gchickering21.github.io/privacy-act-dataviz/>** (interactive application: <https://gc1007.shinyapps.io/Privacy_Act_Visuals/>)
 
-`Final_Project.html` is the finished report. `index.html` is a copy of it that GitHub Pages serves at the address above, so copy the report over it after each knit. Everything else in this folder is what is needed to rebuild it and the application from scratch.
+`Final_Project.html` is the finished report in one self-contained file. `index.html` is the same report as GitHub Pages serves it at the address above, with its images, fonts and scripts as separate files so the page loads quickly. `Rscript build_site.R` knits both from `Final_Project.Rmd`; run it after any change to the report, then commit and push to update the site. Everything else in this folder is what is needed to rebuild it and the application from scratch.
 
 ## Reproduce everything
 
@@ -28,6 +28,8 @@ Nothing else needs to be run first. The figures are set in Public Sans, which sh
 | File or folder | What it holds |
 |---|---|
 | `Final_Project.Rmd`, `Final_Project.html` | The final report and its rendered copy. The report sources one figure script per section and prints its figure. |
+| `build_site.R` | Knits the report twice: the self-contained `Final_Project.html` and the website's `index.html`. |
+| `index.html`, `index_files/` | The website's copy of the report and the figures and scripts it loads. Built by `build_site.R`; not edited by hand. |
 | `theme_project.R` | The design system from the Design Brief: palette, typeface, `theme_project()` and the checks that enforce the chart conventions. Every figure script sources this one file. |
 | `fonts/` | Public Sans, the design system's typeface. |
 | `screenshots/` | Four screenshots of the interactive application's click-through views, shown in the report's Shiny section. They are captures of the running application (December 1 and 2, 2026), not built by the knit. |

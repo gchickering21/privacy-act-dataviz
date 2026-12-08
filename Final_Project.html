@@ -421,6 +421,10 @@ box-shadow: 0 1px 4px rgba(22, 46, 81, 0.08);
 padding: 11px 20px; border-radius: 4px; background: var(--blue); color: #FFFFFF; text-decoration: none;
 }
 .cover-actions a.cover-button:hover, .cover-actions a.cover-button:focus { background: var(--navy); color: #FFFFFF; }
+
+.section > .closing { margin-top: 56px; padding: 36px 0 0; border-top: 1px solid var(--rule); }
+.closing h2 { margin-top: 0; }
+.closing .cover-actions { margin-top: 22px; }
 @media (max-width: 767px) {
 body { font-size: 16px; }
 #header { padding-top: 10vh; }
@@ -475,6 +479,7 @@ body.chapters .section.level1 { opacity: 1; min-height: 0; padding: 0; }
 #header { padding-top: 0; }
 .cover { padding-bottom: 24px; }
 #chapter-rail, .cover-actions { display: none; }
+.closing { border: 0; padding: 0; }
 }
 </style>
 <script>
@@ -555,9 +560,7 @@ their own record is limited.
 Final project for PPOL 5202, Data Visualization for Data Science
 </p>
 <p class="cover-actions">
-<a class="cover-button" href="https://gc1007.shinyapps.io/Privacy_Act_Visuals/">Open
-the interactive
-application</a><a href="#the-problem-public-notices-fragmented-understanding">Start
+<a class="cover-button" href="#the-problem-public-notices-fragmented-understanding">Start
 reading ↓</a>
 </p>
 </div>
@@ -820,6 +823,21 @@ Screenshot of the list that opens under the chart for the selected flow.
 exemptions together helps identify systems warranting closer
 investigation.</strong> The application connects these patterns to
 individual systems and their underlying notices.</p>
+<div class="closing">
+<h2 class="unnumbered">
+Explore the data yourself
+</h2>
+<p>
+The interactive application lets you repeat these comparisons with your
+own choices: filter the departments by who their records can be
+disclosed to, open a department to see each of its systems, and follow
+any group of systems to its notices on Federal Data Sharing Watch.
+</p>
+<p class="cover-actions">
+<a class="cover-button" href="https://gc1007.shinyapps.io/Privacy_Act_Visuals/">Open
+the interactive application</a>
+</p>
+</div>
 </div>
 <div id="what-the-client-can-do-with-this-analysis" class="section level1">
 <h1>What the client can do with this analysis</h1>

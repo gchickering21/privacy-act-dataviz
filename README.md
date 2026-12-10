@@ -54,7 +54,7 @@ Nothing else needs to be run first. The figures are set in Public Sans, which sh
 | `FDSW/systems_2026-10-06.csv` | Federal Data Sharing Watch (Massive Data Institute, Georgetown University): one row per system of records. Exported October 6, 2026. | Treemap, heatmap, the application's data |
 | `FDSW/agency-registry_2026-10-06.csv` | Federal Data Sharing Watch: one row per agency, with its place in the federal hierarchy. Exported October 6, 2026. | Treemap, heatmap, Do Not Pay, the application's data |
 | `FDSW/routine-uses-full-list_2026-10-06.csv` | Federal Data Sharing Watch: one row per routine use in force, with the kind of recipient it names. Exported October 6, 2026. About 50 MB. | Heatmap, the application's data |
-| `FDSW/do-not-pay-systems_2026-10-26.csv` | Federal Data Sharing Watch: one row per system with a Do Not Pay routine use and the date it was first published. Extracted October 26, 2026 with the query in `do-not-pay-systems_2026-10-26.sql`. | Do Not Pay |
+| `FDSW/do-not-pay-systems_2026-10-26.csv` | Federal Data Sharing Watch: one row per system with a Do Not Pay routine use and the date it was first published. Extracted from the platform's database on October 26, 2026. | Do Not Pay |
 | `FDSW/system-profiles_2026-11-15.csv` | Federal Data Sharing Watch: one row per system of records, with the platform's reading of what its records hold. Exported November 15, 2026. | The application's data |
 | `app/data/systems_exemptions.csv` | Built by `app/prepare_data.R` from the files above. | The application, the exemptions figure and the records flow figure |
 

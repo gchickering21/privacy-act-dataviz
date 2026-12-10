@@ -1,22 +1,16 @@
 # docs/build_site.R
-# Builds both copies of the report. Run from the project folder (the one that holds
-# Final_Project.Rmd), not from docs/:
+# Builds the website copy of the report, which GitHub Pages serves from this folder at
+# https://gchickering21.github.io/privacy-act-dataviz/. Run from the project folder (the
+# one that holds Final_Project.Rmd), not from docs/:
 #
 #   Rscript docs/build_site.R        (needs pandoc; RStudio includes it)
 #
-#   Final_Project.html   one self-contained file, for the course submission
-#   docs/                the same report as a website (GitHub Pages serves this folder):
-#                        index.html with its images, fonts and scripts as separate files,
-#                        so the text shows at once and each image loads as the reader
-#                        reaches it
-# Everything in docs/ except this script is rebuilt on each run; do not edit it by hand.
+# It writes docs/index.html with its images, fonts and scripts as separate files, so the
+# text shows at once and each image loads as the reader reaches it. Everything in docs/
+# except this script is rebuilt on each run; do not edit it by hand.
 
 stopifnot(file.exists("Final_Project.Rmd"))
 
-# ---- 1. The self-contained report ----
-rmarkdown::render("Final_Project.Rmd", quiet = TRUE)
-
-# ---- 2. The website ----
 unlink(c("docs/index_files", "docs/fonts", "docs/screenshots"), recursive = TRUE)
 rmarkdown::render("Final_Project.Rmd", output_file = "index.html", output_dir = "docs",
                   output_options = list(self_contained = FALSE), quiet = TRUE)

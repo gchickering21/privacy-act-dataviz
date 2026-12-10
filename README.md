@@ -4,7 +4,7 @@ Final project for PPOL 5202 (Data Visualization for Data Science), Fall 2026, by
 
 **Read the report online: <https://gchickering21.github.io/privacy-act-dataviz/>** (interactive application: <https://gc1007.shinyapps.io/Privacy_Act_Visuals/>)
 
-`Final_Project.html` is the finished report in one self-contained file. Everything else in this folder is what is needed to rebuild it and the application from scratch.
+The finished report is the website above. This folder holds everything needed to rebuild it and the application from scratch; a rendered copy of the report is not kept here.
 
 ## Reproduce everything
 
@@ -17,7 +17,7 @@ Final project for PPOL 5202 (Data Visualization for Data Science), Fall 2026, by
 
    The code needs ggplot2 4.0 or later (it was built with R 4.5.3 and ggplot2 4.0.2); run `update.packages("ggplot2")` if yours is older. Knitting also needs pandoc, which RStudio includes.
 
-2. Knit `Final_Project.Rmd` from this folder (in RStudio, open the file and click Knit). It builds every static figure and writes `Final_Project.html`. Three figures are built from the raw files in `data/`; the exemptions and records flow figures, which are static versions of the application's two tabs, read the application's prepared file, `app/data/systems_exemptions.csv`, which is itself built from those raw files.
+2. Knit `Final_Project.Rmd` from this folder (in RStudio, open the file and click Knit). It builds every static figure and writes `Final_Project.html`, the whole report in one file, beside it. Three figures are built from the raw files in `data/`; the exemptions and records flow figures, which are static versions of the application's two tabs, read the application's prepared file, `app/data/systems_exemptions.csv`, which is itself built from those raw files.
 
 3. Run the interactive application: set `app/` as the working directory and run `shiny::runApp()`.
 
@@ -27,7 +27,7 @@ Nothing else needs to be run first. The figures are set in Public Sans, which sh
 
 | File or folder | What it holds |
 |---|---|
-| `Final_Project.Rmd`, `Final_Project.html` | The final report and its rendered copy. The report sources one figure script per section and prints its figure. |
+| `Final_Project.Rmd` | The final report's source. It sources one figure script per section and prints its figure. |
 | `theme_project.R` | The design system from the Design Brief: palette, typeface, `theme_project()` and the checks that enforce the chart conventions. Every figure script sources this one file. |
 | `fonts/` | Public Sans, the design system's typeface. |
 | `screenshots/` | Four screenshots of the interactive application's click-through views, shown in the report's Shiny section. They are captures of the running application (December 1 and 2, 2026), not built by the knit. |
@@ -60,5 +60,5 @@ Nothing else needs to be run first. The figures are set in Public Sans, which sh
 
 ## The website and the submission zip
 
-- **Website.** `Rscript docs/build_site.R`, run from this folder, knits both `Final_Project.html` and the website in `docs/` (the same report with its images, fonts and scripts as separate files, so the page loads quickly). Run it after any change to the report, then commit and push to update the site. Everything in `docs/` except that script is rebuilt each time and is not edited by hand.
+- **Website.** `Rscript docs/build_site.R`, run from this folder, knits the website in `docs/` (the report with its images, fonts and scripts as separate files, so the page loads quickly). Run it after any change to the report, then commit and push to update the site. Everything in `docs/` except that script is rebuilt each time and is not edited by hand.
 - **Submission zip.** `git archive --format=zip --prefix=Final_Submission/ -o ../Final_Submission.zip HEAD` writes a zip of the committed files to the folder above this one. It leaves out the repository's own files and `docs/` (listed in `.gitattributes`), so it holds exactly what is needed to reproduce the report and the application.

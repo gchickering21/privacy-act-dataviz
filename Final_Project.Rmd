@@ -259,7 +259,7 @@ The intended audience is a hypothetical public-interest privacy organization, pa
 For a privacy researcher examining federal recordkeeping practices, a natural starting point is identifying which departments maintain the most systems of records. Larger inventories represent more systems to review, but the number of systems alone reveals little about the information they contain, how it may be used, or the protections available to individuals. This first visualization compares the distribution of systems across the 15 executive departments, including their constituent bureaus, while distinguishing systems that claim Privacy Act exemptions.
 
 ```{r systems-by-department-code, include=FALSE}
-source("dataviz5/systems_by_department.R")
+source("figures/1_systems_by_department.R")
 ```
 
 ```{r systems-by-department, fig.width=12.5, fig.height=8.7, out.extra=image_extra(12.5, 8.7)}
@@ -275,7 +275,7 @@ For privacy researchers, these differences provide two distinct ways to prioriti
 The number of systems an agency maintains provides only a partial picture of federal recordkeeping. Equally important is understanding what agencies are authorized to do with the information those systems contain. Under the Privacy Act, agencies may establish *routine uses* that permit disclosures without individual consent for purposes compatible with those for which the records were collected. This heatmap examines how frequently systems across the 15 executive departments authorize disclosures to different categories of recipients, revealing both common practices and differences between departments.
 
 ```{r department-heatmap-code, include=FALSE}
-source("dataviz1/department_heatmap.R")
+source("figures/2_department_heatmap.R")
 ```
 
 ```{r department-heatmap, fig.width=13, fig.height=8.8, out.extra=image_extra(13, 8.8)}
@@ -314,7 +314,7 @@ For privacy researchers, the heatmap provides a way to distinguish widespread di
 The previous heatmap provides a snapshot of authorized disclosures, but these permissions are not static. Federal agencies can revise routine uses as government priorities and information-sharing needs change, sometimes updating multiple systems through a single notice. The expansion of disclosures supporting the Treasury Department's Do Not Pay service illustrates how a government-wide policy initiative can reshape documented permissions across agencies. In March 2025, Executive Order 14249 directed changes to support screening for improper payments, followed by an August 2025 Office of Management and Budget memorandum providing standardized routine-use language.
 
 ```{r do-not-pay-code, include=FALSE}
-source("dataviz2/do_not_pay_growth.R")
+source("figures/3_do_not_pay_growth.R")
 ```
 
 ```{r do-not-pay, fig.width=11, fig.height=9.9, out.extra=image_extra(11, 9.9)}
@@ -338,7 +338,7 @@ Together, the first three visualizations establish where federal records are mai
 
 ```{r app-figures, include=FALSE}
 # The numbers quoted below, from the file the application reads.
-app_systems <- read_csv("dataviz4_6/app/data/systems_exemptions.csv", show_col_types = FALSE) %>%
+app_systems <- read_csv("app/data/systems_exemptions.csv", show_col_types = FALSE) %>%
   mutate(exempt = exemption %in% c("strong", "limited"))
 
 app_rates <- function(data) {
@@ -374,7 +374,7 @@ The preceding visualizations reveal government-wide patterns, but researchers al
 The first tab, "Exemptions by department," compares strong and any claimed exemptions across the 15 executive departments. A recipient filter restricts the comparison to systems permitting disclosures to law enforcement, foreign governments, contractors, commercial firms, or state and local agencies. The figure shows the default view; clicking a department opens its systems.
 
 ```{r exemptions-by-department-code, include=FALSE}
-source("dataviz4_6/exemptions_by_department.R")
+source("figures/4_exemptions_by_department.R")
 ```
 
 ```{r exemptions-by-department, fig.width=11.5, fig.height=8, out.extra=image_extra(11.5, 8)}
@@ -408,10 +408,10 @@ The application's second tab compares three characteristics: record contents, au
 Each ribbon represents systems sharing the characteristics of its two connected blocks, colored by claimed exemption. Hovering reveals counts, while clicking lists the systems and links to their FDSW records. Each system is assigned one content and one recipient category using priority rules, even when several apply. Systems with unclassified contents or without a displayed recipient category are excluded. Ribbons represent groups of systems, not actual transfers.
 
 ```{r records-flow-code, include=FALSE}
-source("dataviz4_6/records_flow.R")
+source("figures/5_records_flow.R")
 
 # ---- Findings from the second tab ----
-# `flow_systems` (from dataviz4_6/records_flow.R) is the set of systems that tab shows.
+# `flow_systems` (from figures/5_records_flow.R) is the set of systems that tab shows.
 flow_criminal_foreign <- flow_systems %>%
   filter(flow_content == "Criminal history", flow_recipient == "Foreign government") %>%
   app_rates()
@@ -463,7 +463,7 @@ The next phase would integrate these visualizations into Federal Data Sharing Wa
 
 # Data and reproducibility
 
-All visualizations were developed in R using the datasets included in the project's `data/` directory and a shared design system defined in `theme_project.R`. The submitted `README.md` documents the project structure, dependencies, and instructions for reproducing the analysis. The report can be reproduced by knitting the R Markdown file from the project directory. The interactive application can be run separately from `dataviz4_6/app/` using `shiny::runApp()`, with its own prepared data and theme files included for deployment.
+All visualizations were developed in R using the datasets included in the project's `data/` directory and a shared design system defined in `theme_project.R`. The submitted `README.md` documents the project structure, dependencies, and instructions for reproducing the analysis. The report can be reproduced by knitting the R Markdown file from the project directory. The interactive application can be run separately from `app/` using `shiny::runApp()`, with its own prepared data and theme files included for deployment.
 
 This report is published at <https://gchickering21.github.io/privacy-act-dataviz/>, and the code and data behind it are in the repository at <https://github.com/gchickering21/privacy-act-dataviz>.
 
